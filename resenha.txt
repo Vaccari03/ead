@@ -1,0 +1,129 @@
+
+
+CREATE TABLE clientes (
+    id INTEGER PRIMARY KEY,
+    nome TEXT,
+    email TEXT,
+    cidade TEXT
+);
+
+CREATE TABLE produtos (
+    id INTEGER PRIMARY KEY,
+    nome TEXT,
+    preco REAL,
+    estoque INTEGER
+);
+
+CREATE TABLE pedidos (
+    id INTEGER PRIMARY KEY,
+    cliente_id INTEGER,
+    produto_id INTEGER,
+    quantidade INTEGER
+);
+
+
+INSERT INTO clientes VALUES (1,'Ana Souza','ana@email.com','Porto Alegre');
+INSERT INTO clientes VALUES (2,'Bruno Lima','bruno@email.com','Curitiba');
+INSERT INTO clientes VALUES (3,'Carlos Silva','carlos@email.com','São Paulo');
+INSERT INTO clientes VALUES (4,'Daniela Rocha','dani@email.com','Florianópolis');
+INSERT INTO clientes VALUES (5,'Eduardo Alves','edu@email.com','Rio de Janeiro');
+
+
+INSERT INTO produtos VALUES (1,'Notebook Gamer',4500,3);
+INSERT INTO produtos VALUES (2,'iPhone 14',5200,10);
+INSERT INTO produtos VALUES (3,'Smart TV 50',2800,2);
+INSERT INTO produtos VALUES (4,'Headset',350,15);
+INSERT INTO produtos VALUES (5,'Mouse Gamer',150,20);
+
+-- PEDIDOS
+INSERT INTO pedidos VALUES (1,1,1,1);
+INSERT INTO pedidos VALUES (2,2,2,1);
+INSERT INTO pedidos VALUES (3,1,5,2);
+INSERT INTO pedidos VALUES (4,3,3,1);
+INSERT INTO pedidos VALUES (5,4,4,3);
+INSERT INTO pedidos VALUES (6,2,1,1);
+INSERT INTO pedidos VALUES (7,5,2,2);
+INSERT INTO pedidos VALUES (8,1,4,1);
+
+-- =========================================
+-- PARTE 3 - CONSULTAS BÁSICAS
+-- =========================================
+
+SELECT * FROM clientes;
+SELECT * FROM produtos WHERE preco > 1000;
+SELECT * FROM produtos WHERE estoque < 5;
+SELECT * FROM pedidos;
+SELECT nome, email FROM clientes;
+
+
+SELECT c.nome, COUNT(p.id) AS total_pedidos
+FROM clientes c
+LEFT JOIN pedidos p ON c.id = p.cliente_id
+GROUP BY c.nome;
+
+
+SELECT c.nome AS cliente, pr.nome AS produto, p.quantidade
+FROM pedidos p
+JOIN clientes c ON c.id = p.cliente_id
+JOIN produtos pr ON pr.id = p.produto_id;
+
+SELECT c.nome, SUM(pr.preco * p.quantidade) AS total_gasto
+FROM pedidos p
+JOIN clientes c ON c.id = p.cliente_id
+JOIN produtos pr ON pr.id = p.produto_id
+GROUP BY c.nome;
+
+
+SELECT nome FROM produtos
+WHERE id NOT IN (SELECT produto_id FROM pedidos);
+
+SELECT c.nome, SUM(p.quantidade) AS total_itens
+FROM pedidos p
+JOIN clientes c ON c.id = p.cliente_id
+GROUP BY c.nome
+ORDER BY total_itens DESC
+LIMIT 1;
+
+UPDATE produtos SET estoque = estoque - 1 WHERE id = 1;
+
+DELETE FROM clientes WHERE id = 5;
+SELECT AVG(preco) AS media_preco FROM produtos;
+
+SELECT * FROM produtos ORDER BY preco DESC LIMIT 3;
+SELECT c.nome,
+SUM(p.quantidade) AS total_itens,
+SUM(pr.preco * p.quantidade) AS total_gasto
+FROM pedidos p
+JOIN clientes c ON c.id = p.cliente_id
+JOIN produtos pr ON pr.id = p.produto_id
+GROUP BY c.nome;
+
+CREATE TABLE categorias (
+    id INTEGER PRIMARY KEY,
+    nome TEXT
+);
+
+ALTER TABLE produtos ADD COLUMN categoria_id INTEGER;
+
+INSERT INTO categorias VALUES (1,'Computadores');
+INSERT INTO categorias VALUES (2,'Celulares');
+INSERT INTO categorias VALUES (3,'Acessórios');
+INSERT INTO categorias VALUES (4,'TV');
+
+UPDATE produtos SET categoria_id = 1 WHERE id = 1;
+UPDATE produtos SET categoria_id = 2 WHERE id = 2;
+UPDATE produtos SET categoria_id = 4 WHERE id = 3;
+UPDATE produtos SET categoria_id = 3 WHERE id = 4;
+UPDATE produtos SET categoria_id = 3 WHERE id = 5;
+
+SELECT cat.nome AS categoria, pr.nome AS produto
+FROM produtos pr
+JOIN categorias cat ON cat.id = pr.categoria_id;
+
+SELECT cat.nome, SUM(p.quantidade) AS total_vendas
+FROM pedidos p
+JOIN produtos pr ON pr.id = p.produto_id
+JOIN categorias cat ON cat.id = pr.categoria_id
+GROUP BY cat.nome
+ORDER BY total_vendas DESC
+LIMIT 1;
